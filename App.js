@@ -1,49 +1,72 @@
-import { useState } from 'react';
-import { View, Image, Text, Switch, StyleSheet, } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
+import { useState, useEffect } from "react";
+import {
+  Image,
+  Text,
+  View,
+  TextInput,
+  StyleSheet,
+  Modal,
+  TouchableOpacity,
+} from "react-native";
 
 export default function App() {
-  const [darkMode, setDarkMode] = useState(false);
+  const [num, setNum] = useState("");
+  const [name, setName] = useState("");
+  const [modalVisible, setModalVisible] = useState(false);
 
-  const convertToDarkMode = () => setDarkMode(current => !current);
+  // 모달이 열리면 5초 뒤 자동으로 닫기
+  useEffect(() => {
+    if (!modalVisible) return;
+    const timer = setTimeout(() => setModalVisible(false), 5000);
+    return () => clearTimeout(timer); // 먼저 닫히거나 언마운트되면 타이머 정리
+  }, [modalVisible]);
 
   return (
-    <View style={[styles.container, {
-      backgroundColor:
-        darkMode ? 'black' : 'white'
-    },]}>
-      <StatusBar style={darkMode ? 'light' : 'dark'} />
-      <Image
-        source={
-          require('./assets/knu-logo.png')
-        }
-        style={styles.image}
-      />
-      <Text style={[styles.switchText, {
-        color: darkMode ?
-          'white' : 'black'
-      }]}>
-        {darkMode ? '스위치: ON' : '스위치: OFF'}
-      </Text>
-      <Switch
-        value={darkMode}
-        onValueChange={convertToDarkMode}
-        trackColor={{ false: '#767577', true: '#81b0ff' }}
-        thumbColor={darkMode ? '#f5dd4b' : '#f4f3f4'}
-      />
-      <Text
-        style={[styles.infoText, {
-          color: darkMode ?
-            'white' : 'black',
-        },
-        ]}
+    <View style={styles.container}>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <Image source={require("./assets/knu-logo.png")} style={styles.image} />
+      </View>
+      <View style={styles.inner}>
+        <View style={styles.row}>
+          <Text style={styles.label}>학번: </Text>
+          <TextInput
+            placeholder="학번"
+            style={styles.textInput}
+            onChangeText={setNum}
+            value={num}
+          />
+        </View>
+        <View style={styles.row}>
+          <Text style={styles.label}>성명: </Text>
+          <TextInput
+            placeholder="성명"
+            style={styles.textInput}
+            onChangeText={setName}
+            value={name}
+          />
+        </View>
+        <TouchableOpacity
+          style={styles.btn}
+          onPress={() => setModalVisible(true)}
+        >
+          <Text style={styles.btnText}>확인</Text>
+        </TouchableOpacity>
+        {/* <View style={styles.btnContainer}></View> */}
+      </View>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
       >
-        학과: ICT융합공학부{'\n'}
-        학번: 202204064{'\n'}
-        이름: 손호석
-      </Text>
-
-
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <Text style={styles.modalText}>학번 : {num}</Text>
+            <Text style={styles.modalText}>성명 : {name}</Text>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -51,20 +74,66 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  inner: {
+    width: "100%",
+    padding: 24,
+    flex: 4,
+    justifyContent: "center",
+  },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 24,
+  },
+  label: {
+    width: 50,
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  textInput: {
+    flex: 1,
+    height: 40,
+    borderWidth: 1,
+    borderColor: "#000000",
+    paddingHorizontal: 10,
   },
   image: {
-    width: 300,
-    height: 300,
-
+    width: 150,
+    height: 150,
+    marginTop: 150,
   },
-  switchText: {
-    marginBottom: 20,
-    fontSize: 20,
+  btn: {
+    marginTop: 100,
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    backgroundColor: "#007AFF",
+    alignItems: "center",
   },
-  infoText: {
-    marginTop: 50,
-    fontSize: 25,
+  btnText: {
+    color: "white",
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalView: {
+    backgroundColor: "orange",
+    borderRadius: 12,
+    padding: 30,
+    minWidth: 250,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#000000",
+  },
+  modalText: {
+    fontSize: 18,
+    marginBottom: 8,
   },
 });
