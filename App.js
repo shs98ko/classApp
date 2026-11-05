@@ -1,25 +1,19 @@
-/********************************************************************************
-              1.  LoginIn 메인 App.js  
-******************************************************************************* */
+import "react-native-gesture-handler"; // 반드시 맨 위
 import React from "react";
-import { AuthProvider, AuthContext } from "./src/contexts/AuthContext";
+import { NavigationContainer } from "@react-navigation/native";
+import { AuthProvider, useAuth } from "./src/contexts/AuthContext";
 import LoginScreen from "./src/components/LoginScreen";
-import MainScreen from "./src/components/MainScreen";
+import AppNavigator from "./src/navigation/AppNavigator";
 
-// 로그인 상태에 따라 화면 선택
 const Router = () => {
-  return (
-    <AuthContext.Consumer>
-      {(value) =>
-        value.isAuthenticated ? (
-          // 로그인 상태
-          <MainScreen />
-        ) : (
-          // 로그아웃 상태
-          <LoginScreen />
-        )
-      }
-    </AuthContext.Consumer>
+  const { isAuthenticated } = useAuth();
+
+  return isAuthenticated ? (
+    <NavigationContainer>
+      <AppNavigator />
+    </NavigationContainer>
+  ) : (
+    <LoginScreen />
   );
 };
 
