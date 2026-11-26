@@ -21,7 +21,9 @@ import {
   where,
   doc,
 } from "../firebaseConfig";
+import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import { useAuth } from "../contexts/AuthContext";
+import { COLORS, RADIUS, SHADOW, common } from "../theme";
 
 /******** utils ********/
 const pad = (n) => String(n).padStart(2, "0");
@@ -152,96 +154,112 @@ export default function TodoScreen() {
     }
   };
 
+  const doneCount = todos.filter((t) => t.done).length;
+  const progress = todos.length ? doneCount / todos.length : 0;
+
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={common.screen}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      {/* 약속 시간 */}
-      <Text style={styles.sectionLabel}>약속 시간(선택)</Text>
-      <View style={styles.row}>
-        <TextInput
-          value={dateStr}
-          onChangeText={setDateStr}
-          placeholder="YYYY-MM-DD"
-          autoCorrect={false}
-          autoCapitalize="none"
-          style={[styles.input, { flex: 1 }]}
-        />
-        <TextInput
-          value={timeStr}
-          onChangeText={setTimeStr}
-          placeholder="HH:mm"
-          autoCorrect={false}
-          autoCapitalize="none"
-          style={[styles.input, { width: 100 }]}
-        />
-      </View>
-      <Text style={styles.hint}>비우면 현재 시간으로 저장됩니다.</Text>
-
-      {/* 할 일 입력 */}
-      <View style={[styles.row, { marginTop: 12 }]}>
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder="할 일 입력"
-          style={[styles.input, { flex: 1 }]}
-          onSubmitEditing={addTodo}
-          returnKeyType="done"
-        />
-        <Pressable style={styles.addButton} onPress={addTodo}>
-          <Text style={styles.addText}>추가</Text>
-        </Pressable>
-      </View>
-
-      {/* 목록 */}
       <FlatList
-        style={{ marginTop: 16 }}
         data={todos}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ padding: 20, paddingBottom: 32, gap: 10 }}
+        ListHeaderComponent={
+          <View style={{ gap: 16, marginBottom: 6 }}>
+            {/* 진행률 카드 */}
+            <View style={styles.summary}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.summaryTitle}>오늘의 할 일</Text>
+                <Text style={styles.summarySub}>
+                  {todos.length}개 중 {doneCount}개 완료
+                </Text>
+                <View style={styles.progressTrack}>
+                  <View style={[styles.progressFill, { width: `${progress * 100}%` }]} />
+                </View>
+              </View>
+              <Text style={styles.percent}>{Math.round(progress * 100)}%</Text>
+            </View>
+
+            {/* 입력 카드 */}
+            <View style={[common.card, { gap: 10 }]}>
+              <Text style={styles.label}>
+                <FontAwesome5 name="clock" size={12} color={COLORS.sub} />  약속 시간 (선택)
+              </Text>
+              <View style={styles.row}>
+                <TextInput
+                  value={dateStr}
+                  onChangeText={setDateStr}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={COLORS.muted}
+                  autoCorrect={false}
+                  autoCapitalize="none"
+                  style={[styles.input, { flex: 1 }]}
+                />
+                <TextInput
+                  value={timeStr}
+                  onChangeText={setTimeStr}
+                  placeholder="HH:mm"
+                  placeholderTextColor={COLORS.muted}
+                  autoCorrect={false}
+                  autoCapitalize="none"
+                  style={[styles.input, { width: 96 }]}
+                />
+              </View>
+
+              <View style={styles.row}>
+                <TextInput
+                  value={text}
+                  onChangeText={setText}
+                  placeholder="할 일을 입력하세요"
+                  placeholderTextColor={COLORS.muted}
+                  style={[styles.input, { flex: 1 }]}
+                  onSubmitEditing={addTodo}
+                  returnKeyType="done"
+                />
+                <Pressable
+                  style={({ pressed }) => [styles.addButton, pressed && common.pressed]}
+                  onPress={addTodo}
+                >
+                  <FontAwesome5 name="plus" size={16} color="#fff" />
+                </Pressable>
+              </View>
+              <Text style={styles.hint}>시간을 비우면 현재 시간으로 저장돼요</Text>
+            </View>
+          </View>
+        }
         ListEmptyComponent={
-          <Text style={styles.empty}>아직 등록된 할 일이 없습니다.</Text>
+          <View style={styles.emptyBox}>
+            <FontAwesome5 name="clipboard-list" size={38} color={COLORS.muted} />
+            <Text style={styles.empty}>아직 등록된 할 일이 없어요</Text>
+          </View>
         }
         renderItem={({ item }) => (
-          <View
-            style={[styles.item, { backgroundColor: item.done ? "#e7f6e7" : "#fff" }]}
-          >
+          <View style={[styles.item, item.done && styles.itemDone]}>
             <Pressable
               onPress={() => toggleTodo(item)}
-              style={[
-                styles.checkbox,
-                {
-                  borderColor: item.done ? "#2e7d32" : "#aaa",
-                  backgroundColor: item.done ? "#2e7d32" : "transparent",
-                },
-              ]}
+              hitSlop={8}
+              style={[styles.checkbox, item.done && styles.checkboxOn]}
             >
-              {item.done && <Text style={styles.check}>✓</Text>}
+              {item.done && <FontAwesome5 name="check" size={11} color="#fff" />}
             </Pressable>
 
-            <Pressable style={styles.textBox} onPress={() => toggleTodo(item)}>
-              <Text
-                style={[
-                  styles.todoText,
-                  item.done && { textDecorationLine: "line-through" },
-                ]}
-              >
+            <Pressable style={{ flex: 1 }} onPress={() => toggleTodo(item)}>
+              <Text style={[styles.todoText, item.done && styles.todoTextDone]}>
                 {item.text}
               </Text>
               <Text style={styles.meta}>
-                일시: {fmt(item.createdAt)}
-                {item.completedAt ? ` · 완료 ${fmt(item.completedAt)}` : ""}
+                {fmt(item.createdAt)}
+                {item.completedAt ? `  ·  완료 ${fmt(item.completedAt)}` : ""}
               </Text>
             </Pressable>
 
             {/* 완료된 항목만 삭제 버튼 */}
             {item.done && (
-              <Pressable
-                onPress={() => deleteTodo(item.id)}
-                style={styles.deleteButton}
-              >
-                <Text style={styles.deleteText}>🗑</Text>
+              <Pressable onPress={() => deleteTodo(item.id)} style={styles.deleteButton} hitSlop={8}>
+                <FontAwesome5 name="trash-alt" size={13} color={COLORS.danger} />
               </Pressable>
             )}
           </View>
@@ -252,50 +270,78 @@ export default function TodoScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: "#F1F5F9" },
-  sectionLabel: { fontWeight: "600", marginBottom: 6 },
+  summary: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.primary,
+    borderRadius: 20,
+    padding: 20,
+    gap: 16,
+    ...SHADOW,
+  },
+  summaryTitle: { fontSize: 18, fontWeight: "bold", color: "#fff" },
+  summarySub: { fontSize: 12, color: "rgba(255,255,255,0.85)", marginTop: 2 },
+  progressTrack: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    marginTop: 12,
+    overflow: "hidden",
+  },
+  progressFill: { height: 6, borderRadius: 3, backgroundColor: "#fff" },
+  percent: { fontSize: 26, fontWeight: "bold", color: "#fff" },
+
+  label: { fontSize: 13, fontWeight: "600", color: COLORS.sub },
   row: { flexDirection: "row", gap: 8 },
   input: {
-    borderWidth: 1,
-    borderColor: "#d7dce2",
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    height: 42,
-    backgroundColor: "#fff",
+    height: 46,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.bg,
+    paddingHorizontal: 14,
+    fontSize: 15,
+    color: COLORS.text,
   },
-  hint: { color: "#888", marginTop: 4 },
   addButton: {
-    backgroundColor: "#1677ff",
-    borderRadius: 8,
-    paddingHorizontal: 16,
+    width: 46,
+    height: 46,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.primary,
+    alignItems: "center",
     justifyContent: "center",
   },
-  addText: { color: "#fff", fontWeight: "bold" },
-  empty: { color: "#777", marginVertical: 16 },
+  hint: { fontSize: 11, color: COLORS.muted },
+
   item: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 8,
-    marginVertical: 4,
-    padding: 10,
+    gap: 12,
+    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.md,
+    padding: 14,
+    ...SHADOW,
   },
+  itemDone: { backgroundColor: "#F8FAFC", elevation: 0, shadowOpacity: 0 },
   checkbox: {
     width: 24,
     height: 24,
+    borderRadius: 8,
     borderWidth: 2,
-    borderRadius: 4,
+    borderColor: COLORS.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  check: { color: "white", fontWeight: "bold" },
-  textBox: { flex: 1, marginLeft: 10 },
-  todoText: { fontSize: 17 },
-  meta: { color: "#888", fontSize: 12, marginTop: 2 },
+  checkboxOn: { backgroundColor: COLORS.success, borderColor: COLORS.success },
+  todoText: { fontSize: 15, color: COLORS.text, fontWeight: "500" },
+  todoTextDone: { color: COLORS.muted, textDecorationLine: "line-through" },
+  meta: { fontSize: 11, color: COLORS.muted, marginTop: 3 },
   deleteButton: {
-    backgroundColor: "#ff6666",
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: 6,
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: COLORS.dangerSoft,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  deleteText: { color: "#fff", fontWeight: "bold" },
+  emptyBox: { alignItems: "center", gap: 10, paddingVertical: 36 },
+  empty: { color: COLORS.sub },
 });

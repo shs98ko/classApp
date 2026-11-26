@@ -1,5 +1,5 @@
 /********************************************************************************
-              2.  외부파일: LoginScreen.js
+              LoginScreen.js (Firebase 이메일 로그인 / 회원가입)
 ******************************************************************************* */
 import React, { useState, useEffect } from "react";
 import {
@@ -16,9 +16,9 @@ import {
   Keyboard,
   Platform,
 } from "react-native";
-
-// Context의 전역 상태를 사용하기 위한 Custom Hook
+import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import { useAuth } from "../contexts/AuthContext";
+import { COLORS, RADIUS, SHADOW, common } from "../theme";
 
 const LoginScreen = () => {
   const { signIn, signUp, loading, error, clearError } = useAuth();
@@ -46,40 +46,47 @@ const LoginScreen = () => {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={common.screen}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.inner}>
-          <Image
-            source={require("../../assets/knu-logo.png")}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+          <View style={styles.logoBox}>
+            <Image
+              source={require("../../assets/knu-logo.png")}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
 
-          <View style={styles.form}>
+          <View style={[common.card, styles.form]}>
             <Text style={styles.welcome}>KANGNAM UNIVERSITY</Text>
             <Text style={styles.title}>{isSignUp ? "회원가입" : "로그인"}</Text>
+            <Text style={styles.subtitle}>채팅과 할일 관리는 로그인 후 이용할 수 있어요</Text>
 
-            <Text style={styles.label}>이메일</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="you@example.com"
-              placeholderTextColor="#aab2bf"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="email-address"
-              returnKeyType="next"
-            />
-
-            <Text style={styles.label}>비밀번호</Text>
-            <View style={styles.passwordBox}>
+            {/* 이메일 */}
+            <View style={styles.field}>
+              <FontAwesome5 name="envelope" size={14} color={COLORS.muted} />
               <TextInput
-                style={styles.passwordInput}
-                placeholder="6자 이상 비밀번호"
-                placeholderTextColor="#aab2bf"
+                style={styles.fieldInput}
+                placeholder="이메일"
+                placeholderTextColor={COLORS.muted}
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                returnKeyType="next"
+              />
+            </View>
+
+            {/* 비밀번호 */}
+            <View style={styles.field}>
+              <FontAwesome5 name="lock" size={14} color={COLORS.muted} />
+              <TextInput
+                style={styles.fieldInput}
+                placeholder="비밀번호 (6자 이상)"
+                placeholderTextColor={COLORS.muted}
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={secure}
@@ -87,17 +94,20 @@ const LoginScreen = () => {
                 onSubmitEditing={() => canSubmit && submit()}
               />
               <Pressable onPress={() => setSecure(!secure)} hitSlop={10}>
-                <Text style={styles.showText}>
-                  {secure ? "보기" : "숨기기"}
-                </Text>
+                <FontAwesome5
+                  name={secure ? "eye" : "eye-slash"}
+                  size={14}
+                  color={COLORS.sub}
+                />
               </Pressable>
             </View>
 
             <Pressable
               style={({ pressed }) => [
-                styles.loginButton,
-                canSubmit ? styles.loginEnabled : styles.loginDisabled,
-                pressed && canSubmit && styles.pressed,
+                common.button,
+                { marginTop: 8 },
+                !canSubmit && { backgroundColor: COLORS.muted },
+                pressed && canSubmit && common.pressed,
               ]}
               disabled={!canSubmit || loading}
               onPress={submit}
@@ -105,25 +115,20 @@ const LoginScreen = () => {
               {loading ? (
                 <ActivityIndicator color="white" />
               ) : (
-                <Text style={styles.loginText}>
-                  {isSignUp ? "가입하기" : "로그인"}
-                </Text>
+                <Text style={common.buttonText}>{isSignUp ? "가입하기" : "로그인"}</Text>
               )}
             </Pressable>
 
             <Pressable onPress={() => setIsSignUp(!isSignUp)} hitSlop={10}>
-              <Text style={styles.demo}>
-                {isSignUp
-                  ? "이미 계정이 있나요? 로그인"
-                  : "계정이 없나요? 회원가입"}
+              <Text style={styles.switchText}>
+                {isSignUp ? "이미 계정이 있나요? " : "계정이 없나요? "}
+                <Text style={styles.switchLink}>{isSignUp ? "로그인" : "회원가입"}</Text>
               </Text>
             </Pressable>
-
-            {/* 데모 계정 안내 */}
-            <Text style={styles.demo}>
-              데모 계정: demo@gmail.com / pass123{" "}
-            </Text>
           </View>
+
+          {/* 데모 계정 안내 */}
+          <Text style={styles.demo}>데모 계정: demo@gmail.com / pass123</Text>
         </View>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
@@ -132,96 +137,34 @@ const LoginScreen = () => {
 export default LoginScreen;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-  },
-  inner: {
-    flex: 1,
-    justifyContent: "center",
-    paddingHorizontal: 24,
-  },
-  logo: {
-    width: 120,
-    height: 120,
+  inner: { flex: 1, justifyContent: "center", paddingHorizontal: 22 },
+  logoBox: {
     alignSelf: "center",
-    marginBottom: 40,
-  },
-  form: {
-    width: "100%",
-  },
-  welcome: {
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 1,
-    color: "#1677ff",
-    marginBottom: 6,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#111827",
+    width: 96,
+    height: 96,
+    borderRadius: 28,
+    backgroundColor: COLORS.card,
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 24,
+    ...SHADOW,
   },
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333333",
-    marginBottom: 8,
-    marginTop: 12,
-  },
-  input: {
-    height: 50,
-    borderWidth: 1,
-    borderColor: "#d7dce2",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    fontSize: 15,
-    backgroundColor: "#f8f9fb",
-  },
-  passwordBox: {
-    height: 50,
+  logo: { width: 70, height: 70 },
+  form: { padding: 22, gap: 12 },
+  welcome: { fontSize: 11, fontWeight: "700", letterSpacing: 1.2, color: COLORS.primary },
+  title: { fontSize: 26, fontWeight: "bold", color: COLORS.text },
+  subtitle: { fontSize: 13, color: COLORS.sub, marginBottom: 6 },
+  field: {
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#d7dce2",
-    borderRadius: 12,
+    gap: 10,
+    height: 50,
+    borderRadius: RADIUS.md,
+    backgroundColor: COLORS.bg,
     paddingHorizontal: 14,
-    backgroundColor: "#f8f9fb",
   },
-  passwordInput: {
-    flex: 1,
-    fontSize: 15,
-  },
-  showText: {
-    color: "#1677ff",
-    fontWeight: "bold",
-  },
-  loginButton: {
-    height: 52,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 12,
-    marginTop: 28,
-  },
-  loginEnabled: {
-    backgroundColor: "#1677ff",
-  },
-  loginDisabled: {
-    backgroundColor: "#aab2bf",
-  },
-  pressed: {
-    opacity: 0.8,
-  },
-  loginText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  demo: {
-    fontSize: 13,
-    color: "#1677ff",
-    marginTop: 14,
-    textAlign: "center",
-  },
+  fieldInput: { flex: 1, fontSize: 15, color: COLORS.text },
+  switchText: { textAlign: "center", fontSize: 13, color: COLORS.sub, marginTop: 4 },
+  switchLink: { color: COLORS.primary, fontWeight: "bold" },
+  demo: { textAlign: "center", fontSize: 12, color: COLORS.muted, marginTop: 16 },
 });

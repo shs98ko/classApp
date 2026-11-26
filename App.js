@@ -3,34 +3,33 @@ import React from "react";
 import { View, ActivityIndicator } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { AuthProvider, useAuth } from "./src/contexts/AuthContext";
-import LoginScreen from "./src/components/LoginScreen";
 import AppNavigator from "./src/navigation/AppNavigator";
 
-const Router = () => {
-  const { isAuthenticated, initializing } = useAuth();
+// 로그인 여부와 상관없이 바로 프로필(홈) 화면으로 진입
+// 로그인은 채팅/할일 화면에 들어갈 때만 요구
+const Root = () => {
+  const { initializing } = useAuth();
 
-  // 저장된 로그인 상태를 확인하는 동안 로딩 표시
+  // 저장된 로그인 상태를 확인하는 동안 잠깐 로딩
   if (initializing) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" color="#1677ff" />
+        <ActivityIndicator size="large" color="#2563EB" />
       </View>
     );
   }
 
-  return isAuthenticated ? (
+  return (
     <NavigationContainer>
       <AppNavigator />
     </NavigationContainer>
-  ) : (
-    <LoginScreen />
   );
 };
 
 export default function App() {
   return (
     <AuthProvider>
-      <Router />
+      <Root />
     </AuthProvider>
   );
 }
