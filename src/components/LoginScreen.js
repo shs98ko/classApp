@@ -21,33 +21,36 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 
 const LoginScreen = () => {
-  // Context에서 로그인 관련 전역 데이터 가져오기
-  const { signIn, loading, error } = useAuth();
+  const { signIn, signUp, loading, error, clearError } = useAuth();
 
-  // 현재 화면에서 사용하는 지역 상태
-  const [name, setName] = useState("");
-  const [studentId, setStudentId] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [secure, setSecure] = useState(true);
+  const [isSignUp, setIsSignUp] = useState(false); // 로그인 / 회원가입 전환
 
   // 로그인 실패 시 팝업
   useEffect(() => {
     if (error !== "") {
-      Alert.alert("로그인 실패", error, [{ text: "확인" }]);
+      Alert.alert(isSignUp ? "회원가입 실패" : "로그인 실패", error, [
+        { text: "확인", onPress: clearError },
+      ]);
     }
   }, [error]);
 
-  // 이름과 학번이 모두 입력되어야 로그인 가능
-  const canLogin = name.trim().length > 0 && studentId.trim().length > 0;
+  const canSubmit = email.trim().length > 0 && password.length >= 6;
+
+  const submit = () => {
+    Keyboard.dismiss();
+    isSignUp ? signUp(email, password) : signIn(email, password);
+  };
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      {/* 빈 곳을 누르면 키보드 닫기 */}
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={styles.inner}>
-          {/* 학교 로고 */}
           <Image
             source={require("../../assets/knu-logo.png")}
             style={styles.logo}
@@ -56,36 +59,33 @@ const LoginScreen = () => {
 
           <View style={styles.form}>
             <Text style={styles.welcome}>KANGNAM UNIVERSITY</Text>
-            <Text style={styles.title}>로그인</Text>
+            <Text style={styles.title}>{isSignUp ? "회원가입" : "로그인"}</Text>
 
-            {/* 이름 */}
-            <Text style={styles.label}>이름</Text>
+            <Text style={styles.label}>이메일</Text>
             <TextInput
               style={styles.input}
-              placeholder="이름을 입력하세요"
+              placeholder="you@example.com"
               placeholderTextColor="#aab2bf"
-              value={name}
-              onChangeText={setName}
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
               returnKeyType="next"
             />
 
-            {/* 학번 */}
-            <Text style={styles.label}>학번</Text>
+            <Text style={styles.label}>비밀번호</Text>
             <View style={styles.passwordBox}>
               <TextInput
                 style={styles.passwordInput}
-                placeholder="학번을 입력하세요"
+                placeholder="6자 이상 비밀번호"
                 placeholderTextColor="#aab2bf"
-                value={studentId}
-                onChangeText={(value) =>
-                  setStudentId(value.replace(/[^0-9]/g, ""))
-                } // 숫자만
-                keyboardType="number-pad"
+                value={password}
+                onChangeText={setPassword}
                 secureTextEntry={secure}
-                maxLength={10}
+                autoCapitalize="none"
+                onSubmitEditing={() => canSubmit && submit()}
               />
-
-              {/* 학번 보기 / 숨기기 */}
               <Pressable onPress={() => setSecure(!secure)} hitSlop={10}>
                 <Text style={styles.showText}>
                   {secure ? "보기" : "숨기기"}
@@ -93,28 +93,36 @@ const LoginScreen = () => {
               </Pressable>
             </View>
 
-            {/* 로그인 버튼 */}
             <Pressable
               style={({ pressed }) => [
                 styles.loginButton,
-                canLogin ? styles.loginEnabled : styles.loginDisabled,
-                pressed && canLogin && styles.pressed,
+                canSubmit ? styles.loginEnabled : styles.loginDisabled,
+                pressed && canSubmit && styles.pressed,
               ]}
-              disabled={!canLogin || loading}
-              onPress={() => {
-                Keyboard.dismiss();
-                signIn(name, studentId);
-              }}
+              disabled={!canSubmit || loading}
+              onPress={submit}
             >
               {loading ? (
                 <ActivityIndicator color="white" />
               ) : (
-                <Text style={styles.loginText}>로그인</Text>
+                <Text style={styles.loginText}>
+                  {isSignUp ? "가입하기" : "로그인"}
+                </Text>
               )}
             </Pressable>
 
+            <Pressable onPress={() => setIsSignUp(!isSignUp)} hitSlop={10}>
+              <Text style={styles.demo}>
+                {isSignUp
+                  ? "이미 계정이 있나요? 로그인"
+                  : "계정이 없나요? 회원가입"}
+              </Text>
+            </Pressable>
+
             {/* 데모 계정 안내 */}
-            <Text style={styles.demo}>데모 계정: 손호석 / 202204064</Text>
+            <Text style={styles.demo}>
+              데모 계정: demo@gmail.com / pass123{" "}
+            </Text>
           </View>
         </View>
       </TouchableWithoutFeedback>
@@ -211,8 +219,8 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   demo: {
-    fontSize: 12,
-    color: "#89919e",
+    fontSize: 13,
+    color: "#1677ff",
     marginTop: 14,
     textAlign: "center",
   },

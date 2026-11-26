@@ -20,6 +20,8 @@ import {
   ContactScreen,
   AboutScreen,
 } from "../screens/PageScreens";
+import WeatherScreen from "../screens/weatherScreen";
+import TodoScreen from "../screens/todoScreen";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -132,8 +134,8 @@ function CustomDrawerContent(props) {
   return (
     <DrawerContentScrollView {...props}>
       <View style={styles.drawerHeader}>
-        <Text style={styles.drawerName}>{user?.name}님</Text>
-        <Text style={styles.drawerSub}>{user?.studentId}</Text>
+        <Text style={styles.drawerName}>환영합니다 👋</Text>
+        <Text style={styles.drawerSub}>{user?.email}</Text>
       </View>
       <DrawerItemList {...props} />
       <DrawerItem
@@ -179,6 +181,26 @@ export default function AppNavigator() {
           title: "소개",
           drawerIcon: ({ color, size }) => (
             <FontAwesome5 name="info-circle" size={size - 2} color={color} />
+          ),
+        }}
+      />
+      <Drawer.Screen
+        name="Weather"
+        component={WeatherScreen}
+        options={{
+          title: "날씨",
+          drawerIcon: ({ color, size }) => (
+            <FontAwesome5 name="cloud-sun-rain" size={size - 2} color={color} />
+          ),
+        }}
+      />
+      <Drawer.Screen
+        name="Todo"
+        component={TodoScreen}
+        options={{
+          title: "할일 관리",
+          drawerIcon: ({ color, size }) => (
+            <FontAwesome5 name="check-circle" size={size - 2} color={color} />
           ),
         }}
       />

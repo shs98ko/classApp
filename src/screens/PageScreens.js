@@ -126,6 +126,22 @@ export const AboutScreen = () => (
     </Text>
   </View>
 );
+// ---------------- 드로어: 날씨 ----------------
+export const WeatherScreen = () => (
+  <View style={styles.container}>
+    <Text style={styles.icon}>🌤️</Text>
+    <Text style={styles.title}>날씨</Text>
+    <Text style={styles.text}>현재 날씨 정보를 확인할 수 있습니다.</Text>
+  </View>
+);
+//----------------- 드로어: 할일 관리 ----------------
+export const TodoScreen = () => (
+  <View style={styles.container}>
+    <Text style={styles.icon}>📝</Text>
+    <Text style={styles.title}>할일 관리</Text>
+    <Text style={styles.text}>할 일을 추가하고 삭제할 수 있습니다.</Text>
+  </View>
+);
 
 const styles = StyleSheet.create({
   container: {
